@@ -82,9 +82,9 @@
 
   /* BREAKING crawl — all red */
   .crawl{background:var(--hot2);overflow:hidden;white-space:nowrap;position:relative;height:32px;border-top:1px solid #7e0d06;border-bottom:2px solid #000}
-  .crawl-label{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;padding:0 12px;background:#000;color:#fff;
-    font-family:var(--news);font-size:13px;font-weight:700;letter-spacing:2px;z-index:2}
-  .crawl-label::after{content:"";position:absolute;right:-10px;top:0;bottom:0;width:10px;background:#000;transform:skewX(-18deg)}
+  .crawl-label{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;padding:0 22px 0 12px;background:#000;color:#fff;
+    font-family:var(--news);font-size:13px;font-weight:700;letter-spacing:2px;z-index:2;
+    clip-path:polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)}
   .crawl-track{display:inline-flex;align-items:center;height:32px;padding-left:130px;will-change:transform}
   .crawl-item{font-family:var(--news);font-size:15px;font-weight:600;color:#fff;padding:0 26px;letter-spacing:.3px;text-transform:uppercase}
   .crawl-item::before{content:"●";color:#000;font-size:9px;vertical-align:middle;margin-right:14px}
@@ -197,25 +197,46 @@
 
   /* dialogs */
   dialog{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:12px;max-width:760px;width:94vw;padding:0}
-  #conspiracyDlg{max-width:1100px}
+  #conspiracyDlg{max-width:1200px}
   #boardWrap{position:relative;width:100%;height:74vh;overflow:hidden;
-    background:#2a1d10;background-image:radial-gradient(circle at 30% 20%,rgba(255,255,255,.04),transparent 60%),
-      repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 2px,transparent 2px 6px);
-    border-bottom-left-radius:12px;border-bottom-right-radius:12px;touch-action:none}
-  #boardStrings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-  .pin-card{position:absolute;width:150px;background:#f4ead4;color:#1a1206;border-radius:3px;
-    box-shadow:0 6px 14px rgba(0,0,0,.45);z-index:2;cursor:grab;font-family:var(--body);
+    background:#241a0e;background-image:radial-gradient(circle at 30% 20%,rgba(255,255,255,.05),transparent 60%),
+      repeating-linear-gradient(45deg,rgba(0,0,0,.06) 0 2px,transparent 2px 6px),
+      radial-gradient(circle at 70% 80%,rgba(0,0,0,.25),transparent 55%);
+    border-bottom-left-radius:12px;border-bottom-right-radius:12px;touch-action:none;cursor:grab}
+  #boardWrap.panning{cursor:grabbing}
+  #boardCanvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  #boardStrings{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+  .pin-card{position:absolute;width:124px;background:#f4ead4;color:#1a1206;border-radius:3px;
+    box-shadow:0 5px 12px rgba(0,0,0,.5);z-index:2;cursor:grab;font-family:var(--body);
     transform:rotate(var(--rot,0deg));border:1px solid #d8c9a8}
-  .pin-card:active{cursor:grabbing;z-index:5}
-  .pin-card .pin{position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;
+  .pin-card.suspect{background:#f1d9d2;border-color:#d8a99a}
+  .pin-card.victim{background:#dfe9d2}
+  .pin-card.authority{background:#d2dee9}
+  .pin-card.money{background:#f1ead0}
+  .pin-card:active{cursor:grabbing;z-index:8}
+  .pin-card .pin{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#ff7b6e,#c8160c);box-shadow:0 2px 3px rgba(0,0,0,.5);z-index:3}
-  .pin-card img{width:100%;height:84px;object-fit:cover;border-radius:2px 2px 0 0;display:block;filter:sepia(.15) contrast(1.05)}
-  .pin-card .nm{font-family:var(--news);font-weight:700;font-size:13px;text-transform:uppercase;padding:5px 7px 0;line-height:1.05}
-  .pin-card .rl{font-family:var(--mono);font-size:8px;letter-spacing:.5px;color:#8a3a12;padding:1px 7px;text-transform:uppercase}
-  .pin-card .ds{font-size:9.5px;line-height:1.3;color:#3a2c1a;padding:2px 7px 8px}
-  .board-legend{position:absolute;left:10px;bottom:10px;z-index:4;font-family:var(--mono);font-size:10px;color:#e8d9b8;background:rgba(0,0,0,.4);padding:6px 9px;border-radius:6px;line-height:1.5}
-  .string-label{font-family:var(--mono);font-size:9px;fill:#ffdede;paint-order:stroke;stroke:#3a0a08;stroke-width:3px;stroke-linejoin:round}
+  .pin-card img{width:100%;height:64px;object-fit:cover;border-radius:2px 2px 0 0;display:block;filter:sepia(.22) contrast(1.05)}
+  .pin-card .nm{font-family:var(--news);font-weight:700;font-size:12px;text-transform:uppercase;padding:4px 6px 0;line-height:1.05}
+  .pin-card .rl{font-family:var(--mono);font-size:7.5px;letter-spacing:.5px;color:#8a3a12;padding:1px 6px;text-transform:uppercase}
+  .pin-card .ds{font-size:9px;line-height:1.3;color:#3a2c1a;padding:2px 6px 7px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .evidence{position:absolute;width:96px;background:#fffce6;color:#2a2410;font-family:var(--mono);font-size:8.5px;line-height:1.3;
+    padding:7px 8px;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(var(--rot,0deg));border:1px solid #e8e0b0}
+  .evidence::before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:24px;height:10px;background:rgba(200,180,90,.55);border-radius:1px}
+  .string-label{font-family:var(--mono);font-size:8px;fill:#ffe6e6;paint-order:stroke;stroke:#2a0606;stroke-width:3px;stroke-linejoin:round}
+  .board-toolbar{position:absolute;right:10px;top:10px;z-index:6;display:flex;gap:6px}
+  .board-toolbar button{padding:6px 10px;font-size:14px;background:rgba(0,0,0,.55);border-color:#5a4a30;color:#f4ead4}
+  .board-legend{position:absolute;left:10px;bottom:10px;z-index:6;font-family:var(--mono);font-size:9px;color:#e8d9b8;
+    background:rgba(0,0,0,.55);padding:8px 10px;border-radius:6px;line-height:1.7;max-width:200px}
+  .board-legend .lg{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+  .board-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;font-family:var(--mono);font-size:10px;
+    color:#e8d9b8;background:rgba(0,0,0,.5);padding:5px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
   dialog::backdrop{background:rgba(0,0,0,.75)}
+  /* mobile bottom tab bar — hidden on desktop */
+  #tabbar{display:none}
+  #toTop{display:none;position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:57;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--panel);color:var(--ink);
+    font-size:20px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
   .dlg-head{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--panel);z-index:2}
   .dlg-head h2{margin:0;font-family:var(--news);font-size:18px;letter-spacing:1px;text-transform:uppercase}
   .dlg-body{padding:16px;max-height:76vh;overflow:auto}
@@ -328,6 +349,21 @@
     /* dialogs fill the screen like sheets */
     dialog{width:96vw;max-width:96vw;max-height:90vh}
     .dlg-body{padding:14px}
+
+    /* bottom tab bar: one-tap nav, no hamburger needed */
+    #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:56;
+      background:var(--panel);border-top:1px solid var(--rule);
+      padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(0,0,0,.45)}
+    #tabbar button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;
+      background:none;border:0;color:var(--dim);font-family:var(--body);font-size:10px;
+      padding:8px 4px 7px;cursor:pointer}
+    #tabbar button .ic{font-size:19px;line-height:1;color:var(--ink)}
+    #tabbar button:active{background:var(--panel2)}
+    body.light #tabbar{box-shadow:0 -4px 14px rgba(10,22,51,.15)}
+    #toTop{display:block}
+    /* keep feed clear of the fixed bar */
+    .shell{padding-bottom:64px}
+    main{padding-bottom:8px}
   }
 </style>
 </head>
@@ -425,16 +461,37 @@
     <div class="feed" id="feed"><div class="empty">Pulling feeds&hellip;</div></div>
 
     <div class="vibe">
-      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="10" fill="#17171d"/>
-        <circle cx="32" cy="24" r="11" fill="#e8c39a"/>
-        <path d="M21 22 q11 -10 22 0" fill="none" stroke="#3a2c1f" stroke-width="3"/>
-        <rect x="24" y="20" width="7" height="4" rx="2" fill="#222"/><rect x="33" y="20" width="7" height="4" rx="2" fill="#222"/>
-        <line x1="31" y1="22" x2="33" y2="22" stroke="#222" stroke-width="2"/>
-        <path d="M16 60 q0 -16 16 -16 q16 0 16 16" fill="#2f6fd0"/>
-        <rect x="40" y="40" width="16" height="11" rx="2" fill="#0a0a0c" stroke="#2fd16a"/>
-        <text x="48" y="48" font-size="6" fill="#2fd16a" text-anchor="middle" font-family="monospace">AI</text>
-        <circle cx="22" cy="50" r="2.4" fill="#ffb000"/>
+      <svg width="80" height="64" viewBox="0 0 80 64" aria-hidden="true">
+        <rect width="80" height="64" rx="10" fill="#17171d"/>
+        <!-- couch -->
+        <rect x="6" y="40" width="68" height="18" rx="4" fill="#3a2f4a"/>
+        <rect x="6" y="34" width="10" height="22" rx="4" fill="#473a5c"/>
+        <rect x="64" y="34" width="10" height="22" rx="4" fill="#473a5c"/>
+        <rect x="18" y="44" width="44" height="10" rx="3" fill="#2e253c"/>
+        <!-- slouched body in hoodie -->
+        <path d="M30 54 q-2 -20 10 -20 q12 0 10 20 Z" fill="#5a6b7a"/>
+        <!-- hood bunched at neck -->
+        <path d="M31 36 q9 -6 18 0 q-2 5 -9 5 q-7 0 -9 -5Z" fill="#48586a"/>
+        <!-- legs up, lazy -->
+        <rect x="40" y="48" width="22" height="6" rx="3" fill="#33414f" transform="rotate(-8 40 48)"/>
+        <!-- head tilted back -->
+        <circle cx="38" cy="28" r="9" fill="#e8c39a"/>
+        <!-- beanie -->
+        <path d="M29 26 q9 -12 18 0 Z" fill="#2f6fd0"/><rect x="29" y="24" width="18" height="4" rx="2" fill="#235a9c"/>
+        <!-- chill half-closed eyes -->
+        <line x1="34" y1="28" x2="37" y2="28" stroke="#3a2c1f" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="40" y1="28" x2="43" y2="28" stroke="#3a2c1f" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- scruff -->
+        <path d="M33 33 q5 4 10 0" fill="none" stroke="#3a2c1f" stroke-width="1.4" opacity=".6"/>
+        <!-- laptop on lap glowing -->
+        <rect x="30" y="46" width="20" height="12" rx="1.5" fill="#0a0a0c" stroke="#2fd16a" stroke-width="1"/>
+        <text x="40" y="54" font-size="6" fill="#2fd16a" text-anchor="middle" font-family="monospace">AI</text>
+        <!-- energy drink can -->
+        <rect x="64" y="46" width="7" height="11" rx="1.5" fill="#1a1a1a" stroke="#ffb000"/>
+        <rect x="64.5" y="49" width="6" height="3" fill="#ffb000"/>
+        <!-- zzz -->
+        <text x="52" y="22" font-size="7" fill="#8a8a93" font-family="monospace">z</text>
+        <text x="57" y="17" font-size="9" fill="#8a8a93" font-family="monospace">z</text>
       </svg>
       <div class="vt"><b>100% VIBE CODED</b><span>no methodology was harmed</span></div>
     </div>
@@ -506,11 +563,19 @@
 <!-- ============ CONSPIRACY BOARD ============ -->
 <dialog id="conspiracyDlg">
   <div class="dlg-head"><h2>&#129518; The Board</h2>
-    <span style="font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:12px">drag the cards · it all connects</span>
-    <button style="margin-left:auto" onclick="renderBoard()">&#8635; Reset layout</button>
+    <span style="font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:12px" class="boardhead-sub">drag cards · pan empty space · pinch / +&minus; to zoom</span>
+    <button style="margin-left:auto" onclick="resetBoardView()">&#8635; Reset</button>
     <button onclick="conspiracyDlg.close()">Close</button></div>
   <div class="dlg-body" style="padding:0">
-    <div id="boardWrap"><svg id="boardStrings"></svg><div id="boardNodes"></div></div>
+    <div id="boardWrap">
+      <div class="board-toolbar">
+        <button onclick="boardZoom(1.2)">+</button>
+        <button onclick="boardZoom(1/1.2)">&minus;</button>
+        <button onclick="autoLayout()" title="Re-scatter">&#8635;</button>
+      </div>
+      <div id="boardCanvas"><svg id="boardStrings"></svg><div id="boardNodes"></div></div>
+      <div class="board-legend" id="boardLegend"></div>
+    </div>
   </div>
 </dialog>
 
@@ -542,8 +607,35 @@
   </div>
 </dialog>
 
+<!-- ============ INFO-FOR-CLAUDE EXPORT ============ -->
+<dialog id="exportDlg">
+  <div class="dlg-head"><h2>Info for Claude</h2><button style="margin-left:auto" onclick="exportDlg.close()">Close</button></div>
+  <div class="dlg-body">
+    <p class="note" style="margin-top:0">Your setup as JSON. On iPhone, tap <b>Share</b> or <b>Copy</b> — downloads don't work reliably in Safari. Paste it into a new Claude chat to carry changes into the next version.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="primary" onclick="shareExport()">&#9633;&#8593; Share</button>
+      <button class="primary" onclick="copyExport()">&#128203; Copy</button>
+      <button onclick="downloadExport()">&#8681; Download</button>
+    </div>
+    <textarea id="exportText" readonly onclick="this.select()" spellcheck="false" style="width:100%;height:44vh;background:var(--panel2);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:10px;font-family:var(--mono);font-size:11px;line-height:1.5;resize:vertical;-webkit-user-select:text;user-select:text"></textarea>
+  </div>
+</dialog>
+
+<!-- toast -->
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;background:#000;color:#fff;font-family:var(--body);font-size:13px;padding:10px 16px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:88vw;text-align:center"></div>
+
+<!-- ============ MOBILE BOTTOM TAB BAR ============ -->
+<nav id="tabbar" aria-label="Primary">
+  <button onclick="goFeed()"><span class="ic">&#9776;</span><span>Feed</span></button>
+  <button onclick="conspiracyDlg.showModal();renderBoard();document.body.classList.remove('sideopen')"><span class="ic">&#129518;</span><span>Board</span></button>
+  <button onclick="overviewDlg.showModal();document.body.classList.remove('sideopen')"><span class="ic">&#9656;</span><span>Story</span></button>
+  <button onclick="document.body.classList.toggle('sideopen')"><span class="ic">&#9881;</span><span>More</span></button>
+</nav>
+
+<button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" title="Back to top">&#8593;</button>
+
 <script>
-const LS='brickwatch.cfg.v7';
+const LS='brickwatch.cfg.v8';
 
 const SEED_CREATORS=[
   {name:'Reckless Ben',id:'UC_UE7maDDe8OqqC8-TtXaKg'},
@@ -567,9 +659,10 @@ const SEED_TERMS=['bricks and minifigs','reckless ben','bricks and minifigs laws
    covering this most — compiled from research. Each is a News-type feed. */
 const NEWS_SITE_FEEDS=[
   ['Dexerto','dexerto.com'],['Kotaku','kotaku.com'],['Gizmodo','gizmodo.com'],
-  ['UNILAD','unilad.com'],['Newsweek','newsweek.com'],['The Daily Dot','dailydot.com'],
-  ['Hollywood Reporter','hollywoodreporter.com'],['Statesman Journal','statesmanjournal.com'],
-  ['KATU','katu.com'],['ABC4','abc4.com']
+  ['UNILAD','unilad.com'],['UNILAD Tech','uniladtech.com'],['Newsweek','newsweek.com'],
+  ['The Daily Dot','dailydot.com'],['Hollywood Reporter','hollywoodreporter.com'],
+  ['Statesman Journal','statesmanjournal.com'],['KATU','katu.com'],['ABC4','abc4.com'],
+  ['Nerdbeak','nerdbeak.com'],['That Park Place','thatparkplace.com'],['Brick Fanatics','brickfanatics.com']
 ];
 
 /* fundraisers (verified campaigns) */
@@ -584,8 +677,9 @@ const FUNDS=[
 const LINKS=[
   {t:'Wikipedia — the controversy',u:'https://en.wikipedia.org/wiki/Bricks_%26_Minifigs%E2%80%93Reckless_Ben_controversy'},
   {t:'Dexerto — full timeline',u:'https://www.dexerto.com/entertainment/bricks-minifigs-and-reckless-ben-lego-drama-explained-full-timeline-3372051/'},
+  {t:'UNILAD Tech — timeline',u:'https://www.uniladtech.com/social-media/youtube/reckless-ben-lego-timeline-bricks-and-minifigs-lawsuit-024388-20260609'},
+  {t:'Nerdbeak — settle offer',u:'https://www.nerdbeak.com/news/bricks-and-minifigs-resolution-offer-reckless-ben-silenced-june-2026'},
   {t:'KATU coverage',u:'https://katu.com/news/local/keizer-lego-collection-dispute-sparks-multiple-lawsuits-national-attention-keizer-oregon-viral-dispute-reckless-ben-youtube-consignment-local-lawsuit-legal'},
-  {t:'ABC4 coverage',u:'https://www.abc4.com/news/local-news/conflict-stolen-legos-accusations-misconduct-american-fork-police/'},
   {t:'Reckless Ben (YouTube)',u:'https://www.youtube.com/@RecklessBen'},
   {t:'r/lego',u:'https://www.reddit.com/r/lego/'}
 ];
@@ -877,6 +971,7 @@ requestAnimationFrame(stockStep);
 
 /* ===== collapsing banner on scroll ===== */
 window.addEventListener('scroll',()=>{document.body.classList.toggle('collapsed',window.scrollY>40);
+  const tt=document.getElementById('toTop');if(tt)tt.style.display=(window.innerWidth<=900&&window.scrollY>600)?'block':'none';
   // infinite scroll: load more when near the bottom
   if(window.innerHeight+window.scrollY>=document.body.offsetHeight-600){
     if(fullList.length>renderLimit){renderLimit+=15;render();}
@@ -951,68 +1046,141 @@ function setAllSources(on){if(!cfg.sources)cfg.sources={};SRC_TYPES.forEach(([k]
 function renderLinksNav(){document.getElementById('linksNav').innerHTML=LINKS.map(l=>`<a class="navlink" href="${esc(l.u)}" target="_blank" rel="noopener"><span class="ic">↗</span>${esc(l.t)}</a>`).join('');}
 function renderSideAds(){document.getElementById('sideAds').innerHTML='<h4>Sponsored</h4>'+[0,1,2].map(sidebarAd).join('');}
 
-/* ===== conspiracy board ===== */
+/* ===== conspiracy board (pan/zoom corkboard) ===== */
+const BOARD_W=1500, BOARD_H=1050;   // fixed virtual canvas, larger than viewport
 const BOARD_NODES=[
-  {id:'ben',nm:'Reckless Ben',rl:'YouTuber',seed:'mancoat',ds:'Started it all. Now gagged by court order.'},
-  {id:'mansell',nm:'Mansell Family',rl:'Collectors',seed:'oldhands',ds:'Consigned ~$200K in LEGO. Got nothing back.'},
-  {id:'bam',nm:'Bricks & Minifigs',rl:'Franchisor',seed:'storefront',ds:'~300 stores. Says corporate wasn\'t party to the deal.'},
-  {id:'mcneff',nm:'Ammon McNeff',rl:'BAM CEO',seed:'suitman',ds:'Defended the company, later apologized to the family.'},
-  {id:'law',nm:'Chrystal Law',rl:'Orig. franchisee',seed:'paperstack',ds:'Signed the consignment BAM says broke the rules.'},
-  {id:'newown',nm:'Best & Johnson',rl:'New owners',seed:'twokeys',ds:'Took over the store. Claim they knew nothing.'},
-  {id:'coffee',nm:'Coffeezilla',rl:'Investigator',seed:'micdesk',ds:'Valued the haul nearer $107K. Interviewed both sides.'},
-  {id:'cops',nm:'American Fork PD',rl:'Police',seed:'patrolcar',ds:'Arrested Ben. Accused of bias. Bodycam leaked.'},
-  {id:'patreon',nm:'Jack Conte',rl:'Patreon CEO',seed:'techguy',ds:'Refused the takedown: "sue us."'},
-  {id:'fund',nm:'The Fundraisers',rl:'$445K + rival',seed:'cashjar',ds:'GoFundMe yanked then restored. GiveSendGo rival launched.'}
+  {id:'ben',nm:'Reckless Ben',rl:'YouTuber',cls:'suspect',seed:'mancoat',ds:'Started it all with viral videos. Gagged by a TRO; says part 3 could jail him. Claimed he fled to Mexico.'},
+  {id:'bryan',nm:'Bryan Mansell',rl:'Consignor / son',cls:'victim',seed:'worriedman',ds:'Consigned his father\'s collection. Says BAM took the family\'s life savings.'},
+  {id:'ed',nm:'Ed Mansell',rl:'Father (80s)',cls:'victim',seed:'olderman',ds:'Bought 780+ sealed Star Wars sets since the late \'90s as a grandkids\' college fund.'},
+  {id:'bam',nm:'Bricks & Minifigs',rl:'Franchisor (BAM)',cls:'suspect',seed:'storefront',ds:'~300 stores. Says consignment was never part of its model — a "rogue store." Offered to settle June 9.'},
+  {id:'mcneff',nm:'Ammon McNeff',rl:'BAM CEO',cls:'suspect',seed:'suitman',ds:'Defended the company; heard on leaked bodycam accusing Ben of fraud & extortion. Later apologized.'},
+  {id:'law',nm:'Chrystal Law-Gorman',rl:'Orig. franchisee',cls:'suspect',seed:'paperwoman',ds:'Signed the consignment. BAM says she ran up debt & broke franchise rules; she says she was forced out.'},
+  {id:'gorman','nm':'Benjamin Gorman',rl:'Her husband',cls:'neutral',seed:'beardman',ds:'Says BAM refused to hand over inventory and keeps changing its story.'},
+  {id:'best',nm:'Brandon Best',rl:'New owner',cls:'suspect',seed:'keyguy',ds:'Took over the store. Still believed to hold a franchise in Eugene, OR.'},
+  {id:'johnson',nm:'Joshua Johnson',rl:'New owner',cls:'suspect',seed:'phoneman',ds:'Heard on leaked bodycam on speakerphone with the CEO. Claims he knew nothing.'},
+  {id:'coffee',nm:'Coffeezilla',rl:'Investigator',cls:'neutral',seed:'micdesk',ds:'Valued the haul nearer $107K vs the claimed $200K. Interviewed both sides.'},
+  {id:'emily',nm:'Emily D. Baker',rl:'Legal commentator',cls:'neutral',seed:'lawdesk',ds:'Broke down the TRO and the RICO-flavored suit on stream.'},
+  {id:'cops',nm:'American Fork PD',rl:'Police (Utah)',cls:'authority',seed:'patrolcar',ds:'Arrested Ben\'s team. Accused of collusion. Said there were no active warrants. Bodycam leaked.'},
+  {id:'patreon',nm:'Jack Conte',rl:'Patreon CEO',cls:'authority',seed:'techguy',ds:'Refused BAM\'s takedown of Ben\'s Patreon — called it "despicable."'},
+  {id:'gofundme',nm:'GoFundMe',rl:'$445K — pulled',cls:'money',seed:'cashjar',ds:'Raised ~$445K, vanished overnight June 9, then restored after backlash.'},
+  {id:'givesendgo',nm:'GiveSendGo',rl:'Rival fund',cls:'money',seed:'donatebox',ds:'Launched by Sean Fitzgerald (AJW) for Ben\'s legal defense after the takedown.'},
+  {id:'court',nm:'Utah County Court',rl:'The TRO',cls:'authority',seed:'courthouse',ds:'Issued the restraining order requiring the videos come down.'}
 ];
+const EVIDENCE=[
+  {id:'e1',tx:'"$200,000" — claimed value. Coffeezilla says ~$107K.',near:'coffee'},
+  {id:'e2',tx:'780+ sealed sets · 1,200 minifigs',near:'ed'},
+  {id:'e3',tx:'"We Steal From Old People" — Ben\'s mock rival biz',near:'ben'},
+  {id:'e4',tx:'Leaked bodycam: CEO on speakerphone',near:'johnson'},
+  {id:'e5',tx:'June 4: Salem store permanently closed',near:'bam'},
+  {id:'e6',tx:'"Mormon Mafia" — recurring allegation',near:'cops'}
+];
+/* link types -> colors */
+const LT={accuse:'#e23a2e',legal:'#ffb000',money:'#2fd16a',ally:'#5b8dff',question:'#c08bff'};
 const BOARD_LINKS=[
-  ['mansell','bam','consigned to'],['bam','mansell','sued'],['ben','bam','exposed'],['bam','ben','sued / TRO'],
-  ['mansell','law','signed with'],['bam','law','blames'],['law','newown','sold to?'],['newown','bam','operates'],
-  ['cops','ben','arrested'],['bam','cops','colluded?'],['coffee','bam','investigated'],['coffee','ben','interviewed'],
-  ['mcneff','bam','runs'],['patreon','ben','backed'],['patreon','bam','defied'],['fund','ben','funds'],['fund','mansell','funds']
+  ['bryan','bam','consigned to','legal'],['bam','bryan','sued','legal'],['bam','ben','TRO / sued','legal'],
+  ['ben','bam','exposed','accuse'],['ed','bryan','father of','ally'],['bryan','ed','consigned dad\'s sets','ally'],
+  ['bryan','law','signed with','legal'],['bam','law','blames','accuse'],['law','gorman','married','ally'],
+  ['law','best','store taken?','question'],['best','johnson','co-owners','ally'],['johnson','bam','operated for','legal'],
+  ['cops','ben','arrested','accuse'],['bam','cops','colluded?','question'],['mcneff','johnson','on the call','question'],
+  ['coffee','bam','investigated','accuse'],['coffee','ben','interviewed','ally'],['emily','court','analyzed','ally'],
+  ['mcneff','bam','runs','ally'],['patreon','ben','protected','ally'],['patreon','bam','defied','accuse'],
+  ['gofundme','ben','funded','money'],['gofundme','bryan','funded','money'],['givesendgo','ben','funds','money'],
+  ['court','ben','gagged','legal'],['court','bam','granted TRO','legal']
 ];
-let boardPos={};
-function renderBoard(){
-  const wrap=document.getElementById('boardWrap');const nodesEl=document.getElementById('boardNodes');
-  const W=wrap.clientWidth||900,H=wrap.clientHeight||500;
-  // radial auto-layout
-  boardPos={};const cx=W/2,cy=H/2,R=Math.min(W,H)*0.36;
-  BOARD_NODES.forEach((n,i)=>{const a=(i/BOARD_NODES.length)*Math.PI*2-Math.PI/2;
-    boardPos[n.id]={x:cx+Math.cos(a)*R-75,y:cy+Math.sin(a)*R-60};});
-  // center BAM (the hub)
-  boardPos['bam']={x:cx-75,y:cy-60};
-  nodesEl.innerHTML=BOARD_NODES.map(n=>{const p=boardPos[n.id];const rot=(Math.random()*6-3).toFixed(1);
-    return `<div class="pin-card" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--rot:${rot}deg">
-      <span class="pin"></span><img src="${photoFor('board'+n.seed,150,84)}" loading="lazy" onerror="this.style.display='none'">
-      <div class="nm">${esc(n.nm)}</div><div class="rl">${esc(n.rl)}</div><div class="ds">${esc(n.ds)}</div></div>`;}).join('');
-  const legend=document.createElement('div');legend.className='board-legend';
-  legend.innerHTML='🔴 red string = a connection<br>drag cards — strings follow';
-  nodesEl.appendChild(legend);
-  drawStrings();bindDrag();
+let boardPos={}, evPos={}, boardScale=1, boardTx=0, boardTy=0;
+
+function autoLayout(){
+  const cx=BOARD_W/2, cy=BOARD_H/2;
+  // BAM at the hub
+  boardPos={}; boardPos['bam']={x:cx-62,y:cy-70};
+  const ring=BOARD_NODES.filter(n=>n.id!=='bam');
+  const R1=300,R2=470;
+  ring.forEach((n,i)=>{const a=(i/ring.length)*Math.PI*2 - Math.PI/2;
+    const R=i%2?R2:R1;
+    boardPos[n.id]={x:cx+Math.cos(a)*R-62+(Math.random()*30-15), y:cy+Math.sin(a)*R-70+(Math.random()*30-15)};});
+  evPos={};
+  EVIDENCE.forEach((e,i)=>{const anchor=boardPos[e.near]||{x:cx,y:cy};
+    evPos[e.id]={x:anchor.x+(Math.random()*120-60), y:anchor.y+90+(Math.random()*60-30)};});
+  paintBoard();
 }
-function nodeCenter(id){const el=document.querySelector(`.pin-card[data-id="${id}"]`);const wrap=document.getElementById('boardWrap');
-  if(!el)return{x:0,y:0};const r=el.getBoundingClientRect();const w=wrap.getBoundingClientRect();
-  return{x:r.left-w.left+r.width/2,y:r.top-w.top+r.height/2};}
+function paintBoard(){
+  const nodesEl=document.getElementById('boardNodes');
+  const cards=BOARD_NODES.map(n=>{const p=boardPos[n.id];const rot=(Math.random()*5-2.5).toFixed(1);
+    return `<div class="pin-card ${n.cls||''}" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--rot:${rot}deg">
+      <span class="pin"></span><img src="${photoFor('bd'+n.seed,124,64)}" loading="lazy" onerror="this.style.display='none'">
+      <div class="nm">${esc(n.nm)}</div><div class="rl">${esc(n.rl)}</div><div class="ds">${esc(n.ds)}</div></div>`;}).join('');
+  const notes=EVIDENCE.map(e=>{const p=evPos[e.id];const rot=(Math.random()*8-4).toFixed(1);
+    return `<div class="evidence" data-ev="${e.id}" style="left:${p.x}px;top:${p.y}px;--rot:${rot}deg">${esc(e.tx)}</div>`;}).join('');
+  nodesEl.innerHTML=cards+notes;
+  const svg=document.getElementById('boardStrings');svg.setAttribute('width',BOARD_W);svg.setAttribute('height',BOARD_H);
+  document.getElementById('boardCanvas').style.width=BOARD_W+'px';
+  document.getElementById('boardCanvas').style.height=BOARD_H+'px';
+  drawStrings();applyTransform();renderLegend();
+}
+function cardCenter(id){const p=boardPos[id];return p?{x:p.x+62,y:p.y+58}:{x:0,y:0};}
 function drawStrings(){
   const svg=document.getElementById('boardStrings');let s='';
-  BOARD_LINKS.forEach(([a,b,lab])=>{const p1=nodeCenter(a),p2=nodeCenter(b);
+  BOARD_LINKS.forEach(([a,b,lab,type])=>{const p1=cardCenter(a),p2=cardCenter(b);const col=LT[type]||'#c8160c';
     const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
-    s+=`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#c8160c" stroke-width="1.6" opacity="0.85"/>`;
+    s+=`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${col}" stroke-width="1.4" opacity="0.8"/>`;
     s+=`<text class="string-label" x="${mx}" y="${my}" text-anchor="middle">${esc(lab)}</text>`;});
   svg.innerHTML=s;
 }
-function bindDrag(){
-  let cur=null,offx=0,offy=0;const wrap=document.getElementById('boardWrap');
-  function down(e){const card=e.target.closest('.pin-card');if(!card)return;cur=card;
-    const pt=e.touches?e.touches[0]:e;const r=card.getBoundingClientRect();offx=pt.clientX-r.left;offy=pt.clientY-r.top;
-    e.preventDefault();}
-  function move(e){if(!cur)return;const pt=e.touches?e.touches[0]:e;const w=wrap.getBoundingClientRect();
-    let x=pt.clientX-w.left-offx,y=pt.clientY-w.top-offy;
-    x=Math.max(0,Math.min(w.width-150,x));y=Math.max(0,Math.min(w.height-120,y));
-    cur.style.left=x+'px';cur.style.top=y+'px';drawStrings();}
-  function up(){cur=null;}
+function renderLegend(){
+  document.getElementById('boardLegend').innerHTML=
+    '<b style="color:#fff;font-family:var(--news);letter-spacing:1px">STRING KEY</b><br>'+
+    `<span class="lg" style="background:${LT.accuse}"></span>accusation<br>`+
+    `<span class="lg" style="background:${LT.legal}"></span>legal / lawsuit<br>`+
+    `<span class="lg" style="background:${LT.money}"></span>money<br>`+
+    `<span class="lg" style="background:${LT.ally}"></span>allied / family<br>`+
+    `<span class="lg" style="background:${LT.question}"></span>unproven link`;
+}
+function applyTransform(){document.getElementById('boardCanvas').style.transform=`translate(${boardTx}px,${boardTy}px) scale(${boardScale})`;}
+function boardZoom(f){const ns=Math.max(0.4,Math.min(2.2,boardScale*f));
+  // zoom toward center of viewport
+  const wrap=document.getElementById('boardWrap');const cw=wrap.clientWidth/2,ch=wrap.clientHeight/2;
+  boardTx=cw-(cw-boardTx)*(ns/boardScale);boardTy=ch-(ch-boardTy)*(ns/boardScale);
+  boardScale=ns;applyTransform();}
+function resetBoardView(){fitBoard();}
+function fitBoard(){const wrap=document.getElementById('boardWrap');
+  const s=Math.min(wrap.clientWidth/BOARD_W,wrap.clientHeight/BOARD_H)*1.02;
+  boardScale=s;boardTx=(wrap.clientWidth-BOARD_W*s)/2;boardTy=(wrap.clientHeight-BOARD_H*s)/2;applyTransform();}
+function renderBoard(){autoLayout();fitBoard();bindBoard();}
+
+function bindBoard(){
+  const wrap=document.getElementById('boardWrap');
+  if(wrap._bound)return;wrap._bound=true;
+  let mode=null,cur=null,offx=0,offy=0,startX=0,startY=0,sTx=0,sTy=0;
+  let pinchD=0,pinchS=1;
+  function pt(e){return e.touches?e.touches[0]:e;}
+  function down(e){
+    const card=e.target.closest('.pin-card,.evidence');
+    if(e.touches&&e.touches.length===2){mode='pinch';pinchD=dist(e.touches[0],e.touches[1]);pinchS=boardScale;e.preventDefault();return;}
+    if(card){mode='card';cur=card;const p=pt(e);
+      const cx=parseFloat(cur.style.left),cy=parseFloat(cur.style.top);
+      offx=p.clientX/1-cx*boardScale;offy=p.clientY-cy*boardScale; // approx; refined in move
+      const wr=wrap.getBoundingClientRect();
+      offx=(p.clientX-wr.left-boardTx)/boardScale-cx;offy=(p.clientY-wr.top-boardTy)/boardScale-cy;
+      e.preventDefault();
+    }else{mode='pan';const p=pt(e);startX=p.clientX;startY=p.clientY;sTx=boardTx;sTy=boardTy;wrap.classList.add('panning');}
+  }
+  function move(e){
+    if(mode==='pinch'&&e.touches&&e.touches.length===2){const d=dist(e.touches[0],e.touches[1]);
+      const ns=Math.max(0.4,Math.min(2.2,pinchS*(d/pinchD)));boardScale=ns;applyTransform();e.preventDefault();return;}
+    const p=pt(e);
+    if(mode==='card'&&cur){const wr=wrap.getBoundingClientRect();
+      let x=(p.clientX-wr.left-boardTx)/boardScale-offx, y=(p.clientY-wr.top-boardTy)/boardScale-offy;
+      cur.style.left=x+'px';cur.style.top=y+'px';
+      const id=cur.dataset.id;if(id&&boardPos[id]){boardPos[id]={x,y};drawStrings();}
+      e.preventDefault();}
+    else if(mode==='pan'){boardTx=sTx+(p.clientX-startX);boardTy=sTy+(p.clientY-startY);applyTransform();}
+  }
+  function up(){mode=null;cur=null;wrap.classList.remove('panning');}
   wrap.addEventListener('mousedown',down);window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
   wrap.addEventListener('touchstart',down,{passive:false});wrap.addEventListener('touchmove',move,{passive:false});wrap.addEventListener('touchend',up);
+  wrap.addEventListener('wheel',e=>{e.preventDefault();boardZoom(e.deltaY<0?1.08:1/1.08);},{passive:false});
 }
+function dist(a,b){return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
 
 /* ===== overview ===== */
 const CAST=[
@@ -1037,9 +1205,10 @@ const TIMELINE=[
   {d:'May 30, 2026',x:'Ben and a teammate arrested contacting a new store owner; collusion allegations against American Fork PD follow.'},
   {d:'June 1–2, 2026',x:'Kotaku, Dexerto and others escalate coverage; Patreon CEO Jack Conte refuses BAM\'s takedown request — "sue us."'},
   {d:'June 2, 2026',x:'BAM files a verified complaint in Utah County against Schneider, Mansell and others — defamation, harassment, coordinated campaign.'},
+  {d:'June 4, 2026',x:'BAM announces the Salem/Keizer store is permanently closed and that it parted ways with owners Best & Johnson (BusinessWire release).'},
   {d:'June 8, 2026',x:'GoFundMe passes ~$445K; Ben says funds go to a legal trust.'},
-  {d:'June 9, 2026',x:'Utah judge grants a TRO; GoFundMe taken down, then restored after backlash. Rival GiveSendGo launches.'},
-  {d:'June 9–10, 2026',x:'Ben posts "My final message" — served, can no longer name BAM or release the finale.'}
+  {d:'June 9, 2026',x:'BAM publicly offers to make the consignor whole and drop its suit. Same day: TRO granted, GoFundMe vanishes then is restored, GiveSendGo rival launches.'},
+  {d:'June 9–10, 2026',x:'Ben posts "My final message" — served, can no longer name BAM or release part 3 without risking jail.'}
 ];
 const GLOSS=[
   ['Consignment','The store sells your item for you and takes a cut; you keep ownership until sale. Core of the dispute.'],
@@ -1115,7 +1284,7 @@ function renderFeedList(){document.getElementById('feedList').innerHTML=feeds.ma
   return`<div class="feed-row"><span class="tag ${f.type}">${f.type}</span><div class="info"><div class="nm">${esc(f.name)}</div><div class="url">${esc(f.url)}</div></div>${st}</div>`;}).join('');}
 
 /* info-for-claude export */
-function exportForClaude(){
+function buildExportJSON(){
   const payload={
     _note:'BRICK WATCH user config — paste this back to Claude to keep continuity across versions.',
     exportedAt:new Date().toISOString(),version:LS,
@@ -1123,8 +1292,51 @@ function exportForClaude(){
     searchTerms:cfg.terms,creators:cfg.creators,podcasts:cfg.pods,redlibHosts:cfg.redlib,
     hiddenStoryCount:hiddenSet.size,hiddenStories:[...hiddenSet]
   };
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='brickwatch-info-for-claude.json';a.click();
+  return JSON.stringify(payload,null,2);
+}
+function exportForClaude(){
+  const txt=buildExportJSON();
+  const ta=document.getElementById('exportText');
+  if(ta)ta.value=txt;
+  if(typeof settingsDlg!=='undefined')try{settingsDlg.close();}catch(e){}
+  exportDlg.showModal();
+}
+function toast(msg){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(toast._t);toast._t=setTimeout(()=>{t.style.display='none';},2600);
+}
+async function copyExport(){
+  const txt=document.getElementById('exportText').value;
+  try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard');}
+  catch(e){
+    const ta=document.getElementById('exportText');ta.focus();ta.select();
+    try{document.execCommand('copy');toast('Copied');}catch(_){toast('Select all in the box, then Copy');}
+  }
+}
+async function shareExport(){
+  const txt=document.getElementById('exportText').value;
+  if(navigator.share){
+    try{await navigator.share({title:'Brick Watch — info for Claude',text:txt});return;}
+    catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  copyExport();
+}
+function downloadExport(){
+  const txt=document.getElementById('exportText').value;
+  const blob=new Blob([txt],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='brickwatch-info-for-claude.json';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('If nothing downloaded, use Share or Copy');
+}
+/* bottom tab: Feed = close sheets, scroll to headlines */
+function goFeed(){
+  document.body.classList.remove('sideopen');
+  ['conspiracyDlg','overviewDlg','settingsDlg','helpDlg','exportDlg'].forEach(id=>{
+    const d=document.getElementById(id);if(d&&d.open)try{d.close();}catch(e){}
+  });
+  const f=document.getElementById('feed');
+  if(f)f.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* banner / music */
@@ -1145,9 +1357,11 @@ audio.addEventListener('play',updatePlayBtn);audio.addEventListener('pause',upda
 /* iPhone setup card — show once, hide when launched as installed web app */
 function dismissIos(){document.getElementById('iosCard').style.display='none';try{localStorage.setItem('bw.iosCardSeen','1');}catch(_){}}
 (function iosCardInit(){
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); // iPadOS reports as Mac
   const standalone=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
   let seen=false;try{seen=localStorage.getItem('bw.iosCardSeen')==='1';}catch(_){}
-  if(!standalone&&!seen)document.getElementById('iosCard').style.display='flex';
+  if(isIOS&&!standalone&&!seen)document.getElementById('iosCard').style.display='flex';
 })();
 
 /* boot */
