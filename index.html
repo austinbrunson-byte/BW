@@ -99,11 +99,7 @@
   /* ============ layout ============ */
   .shell{display:grid;grid-template-columns:240px 1fr;gap:18px;max-width:1180px;margin:0 auto;padding:16px;align-items:start}
   #side{position:sticky;top:200px;max-height:calc(100vh - 220px);overflow:auto;align-self:start}
-  @media(max-width:860px){.shell{grid-template-columns:1fr}.menuToggle{display:inline-block}
-    #side{position:fixed;inset:0 30% 0 0;transform:translateX(-105%);transition:transform .25s;z-index:60;
-      background:var(--panel);overflow:auto;padding:16px;box-shadow:6px 0 24px rgba(0,0,0,.6)}
-    body.sideopen #side{transform:none}
-    body.sideopen::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55}}
+  /* (mobile layout handled in the consolidated max-width:900px block below) */
 
   /* sidebar */
   #side .blk{margin-bottom:22px}
@@ -265,27 +261,73 @@
   @media(prefers-reduced-motion:reduce){.crawl-track,.stocktrack{animation:none}.dot,.blip{animation:none}}
 
   /* ===== iPhone tuning ===== */
+  html,body{max-width:100%;overflow-x:hidden}              /* kill horizontal overflow */
+  *{max-width:100%}
   #chrome{padding-top:env(safe-area-inset-top)}
-  .shell{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));
-    padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   body{-webkit-text-size-adjust:100%}
-  /* force single column on phone, sidebar becomes a drawer */
+
   @media(max-width:900px){
-    .shell{grid-template-columns:1fr}
-    .menuToggle{display:inline-block}
-    #side{position:fixed;inset:0 22% 0 0;transform:translateX(-105%);transition:transform .25s;z-index:60;
-      background:var(--panel);overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));box-shadow:6px 0 24px rgba(0,0,0,.6);max-height:none;top:0}
+    /* layout: single column, sidebar -> drawer */
+    .shell{grid-template-columns:1fr;gap:0;padding:10px;
+      padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));
+      padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+    #side{position:fixed;inset:0 18% 0 0;transform:translateX(-105%);transition:transform .25s;z-index:60;
+      background:var(--panel);overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));
+      box-shadow:6px 0 24px rgba(0,0,0,.6);max-height:none;top:0}
     body.sideopen #side{transform:none}
     body.sideopen::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55}
-    .thumb{width:92px;height:62px}
-    .ad-in img.adimg{width:92px;height:92px}
-    button{padding:10px 13px;font-size:13px}      /* bigger tap targets */
-    .hidebtn{padding:6px 10px}
-    .bar-actions{gap:6px}
-    .logo{font-size:30px}
-    #boardWrap{height:68vh}
-    .pin-card{width:128px}
-    .pin-card img{height:70px}
+
+    /* banner: smaller, hide the overlapping tagline, keep wordmark */
+    .banner{height:84px} body.collapsed .banner{height:48px}
+    .logo{font-size:26px} body.collapsed .logo{font-size:20px}
+    .tagline{display:none}
+    .bug{font-size:11px;padding:3px 8px;top:8px;right:8px}
+
+    /* toolbar: compact, icon-forward, single row that scrolls if needed */
+    .bar{padding:6px 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .bar::-webkit-scrollbar{display:none}
+    .menuToggle{display:inline-flex;flex:0 0 auto}
+    .live-pill{flex:0 0 auto;font-size:10px;padding:4px 7px}
+    .bar-actions{gap:6px;flex-wrap:nowrap}
+    .bar button{flex:0 0 auto;padding:9px 11px;font-size:12px;white-space:nowrap}
+
+    /* ticker + slogans: clamp width so they can't push the page wide */
+    .crawl,.stockbar{max-width:100vw;overflow:hidden}
+    .crawl-item{font-size:13px;padding:0 18px}
+    .crawl-label{font-size:11px;padding:0 9px}
+    .crawl-track{padding-left:96px}
+
+    /* controls row */
+    .controls{padding:10px;gap:8px}
+    .controls .grow{flex:1 1 100%}
+
+    /* feed cards: contain everything, no overflow */
+    .feed{width:100%}
+    .story{padding:12px 2px;gap:10px}
+    .thumb{width:88px;height:58px}
+    .story-body{min-width:0;overflow:hidden}
+    .headline{font-size:15px;word-break:break-word}
+    .snippet{font-size:12px}
+    .meta{font-size:10px;gap:7px}
+    .tagcol{min-width:0}
+    .tag{font-size:9px;padding:2px 6px}
+    .hidebtn{padding:5px 8px;font-size:9px}
+
+    /* ads */
+    .ad-in{padding:10px;gap:10px}
+    .ad-in img.adimg{width:84px;height:84px}
+    .ad-txt .h{font-size:14px}
+
+    /* board */
+    #boardWrap{height:66vh}
+    .pin-card{width:120px}
+    .pin-card img{height:64px}
+    .pin-card .nm{font-size:11px}
+    .pin-card .ds{font-size:9px}
+
+    /* dialogs fill the screen like sheets */
+    dialog{width:96vw;max-width:96vw;max-height:90vh}
+    .dlg-body{padding:14px}
   }
 </style>
 </head>
